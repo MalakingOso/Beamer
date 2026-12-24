@@ -106,6 +106,8 @@ pub fn SettingsPage(props: SettingsPageProps) -> Element {
                 note_mode: config.read().recording.note_mode.clone(),
                 done_hotkey: config.read().recording.done_hotkey.clone(),
                 done_mode: config.read().recording.done_mode.clone(),
+                idea_hotkey: config.read().recording.idea_hotkey.clone(),
+                idea_mode: config.read().recording.idea_mode.clone(),
                 on_hotkey_change: move |hotkey: String| {
                     save_config(config, |c| c.recording.hotkey = hotkey);
                 },
@@ -126,6 +128,12 @@ pub fn SettingsPage(props: SettingsPageProps) -> Element {
                 },
                 on_done_mode_change: move |mode: String| {
                     save_config(config, |c| c.recording.done_mode = mode);
+                },
+                on_idea_hotkey_change: move |hotkey: String| {
+                    save_config(config, |c| c.recording.idea_hotkey = hotkey);
+                },
+                on_idea_mode_change: move |mode: String| {
+                    save_config(config, |c| c.recording.idea_mode = mode);
                 },
             }
 

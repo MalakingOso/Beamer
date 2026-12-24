@@ -347,8 +347,9 @@ impl HotkeyHandle {
         inject: HotkeyConfig,
         note: Option<HotkeyConfig>,
         done: Option<HotkeyConfig>,
+        idea: Option<HotkeyConfig>,
     ) {
-        let bindings = build_bindings(inject, note, done);
+        let bindings = build_bindings(inject, note, done, idea);
         let accels = gnome_grab::accelerators(&bindings);
         *self.bindings.lock().unwrap_or_else(|p| p.into_inner()) = bindings;
         self.reset_flag.store(true, Ordering::Relaxed);
@@ -362,9 +363,10 @@ pub fn start_ll_hook(
     inject: HotkeyConfig,
     note: Option<HotkeyConfig>,
     done: Option<HotkeyConfig>,
+    idea: Option<HotkeyConfig>,
     tx: UnboundedSender<HotkeyEvent>,
 ) -> HotkeyHandle {
-    let initial = build_bindings(inject, note, done);
+    let initial = build_bindings(inject, note, done, idea);
     let accels = gnome_grab::accelerators(&initial);
     let bindings = Arc::new(Mutex::new(initial));
     let reset_flag = Arc::new(AtomicBool::new(false));

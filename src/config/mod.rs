@@ -59,6 +59,13 @@ pub struct RecordingConfig {
     /// "hold" (default): an accomplishment is one short sentence.
     #[serde(default = "default_done_mode")]
     pub done_mode: String,
+    /// Chord dictating into the Vesey library's `inbox/` as an idea file.
+    /// Empty means off; same rules as `note_hotkey`.
+    #[serde(default)]
+    pub idea_hotkey: String,
+    /// "toggle" (default): an idea can ramble, like a note.
+    #[serde(default = "default_idea_mode")]
+    pub idea_mode: String,
 }
 
 impl RecordingConfig {
@@ -77,6 +84,14 @@ impl RecordingConfig {
             return None;
         }
         crate::hotkey::HotkeyConfig::parse(&self.done_hotkey, self.done_mode == "toggle")
+    }
+
+    /// Parsed Vesey idea binding; same rules as [`Self::note_hotkey_config`].
+    pub fn idea_hotkey_config(&self) -> Option<crate::hotkey::HotkeyConfig> {
+        if self.idea_hotkey.trim().is_empty() {
+            return None;
+        }
+        crate::hotkey::HotkeyConfig::parse(&self.idea_hotkey, self.idea_mode == "toggle")
     }
 }
 
@@ -158,6 +173,7 @@ fn default_backends() -> Vec<String> { crate::injection::default_backend_names()
 fn default_paste_shortcut() -> String { "auto".into() }
 fn default_note_mode() -> String { "toggle".into() }
 fn default_done_mode() -> String { "hold".into() }
+fn default_idea_mode() -> String { "toggle".into() }
 fn default_note_color() -> String { "random".into() }
 fn default_true() -> bool { true }
 
@@ -187,6 +203,8 @@ impl Default for RecordingConfig {
             note_mode: default_note_mode(),
             done_hotkey: String::new(),
             done_mode: default_done_mode(),
+            idea_hotkey: String::new(),
+            idea_mode: default_idea_mode(),
         }
     }
 }
@@ -325,6 +343,17 @@ mod note_config_tests {
             cfg.note_hotkey_config().is_none(),
             "an unset note hotkey must produce no binding at all"
         );
+    }
+
+    #[test]
+    fn idea_hotkey_is_unset_by_default() {
+        let cfg = RecordingConfig::default();
+        assert_eq!(cfg.idea_hotkey, "", "no default chord may be stolen from another app");
+        assert!(
+            cfg.idea_hotkey_config().is_none(),
+            "an unset idea hotkey must produce no binding at all"
+        );
+        assert_eq!(cfg.idea_mode, "toggle");
     }
 
     #[test]

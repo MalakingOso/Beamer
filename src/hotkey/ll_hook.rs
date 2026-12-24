@@ -246,9 +246,10 @@ impl HotkeyHandle {
         inject: HotkeyConfig,
         note: Option<HotkeyConfig>,
         done: Option<HotkeyConfig>,
+        idea: Option<HotkeyConfig>,
     ) {
         *self.shared.bindings.lock().unwrap_or_else(|p| p.into_inner()) =
-            build_bindings(inject, note, done);
+            build_bindings(inject, note, done, idea);
         self.shared.reset_flag.store(true, Ordering::Release);
     }
 }
@@ -274,9 +275,10 @@ pub fn start_ll_hook(
     inject: HotkeyConfig,
     note: Option<HotkeyConfig>,
     done: Option<HotkeyConfig>,
+    idea: Option<HotkeyConfig>,
     tx: UnboundedSender<HotkeyEvent>,
 ) -> HotkeyHandle {
-    let initial_bindings = build_bindings(inject, note, done);
+    let initial_bindings = build_bindings(inject, note, done, idea);
     let shared = Arc::new(Shared {
         bindings: Mutex::new(initial_bindings.clone()),
         reset_flag: AtomicBool::new(false),

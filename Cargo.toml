@@ -60,6 +60,7 @@ self_update = { version = "0.42", features = ["archive-zip", "compression-zip-de
 # directly to unpack runtime components (`src/components/archive.rs`).
 zip = { version = "2.4.2", default-features = false, features = ["deflate"] }
 sha2 = "0.10.9"
+ulid = "1"
 automerge = "0.11"
 
 [target.'cfg(target_os = "linux")'.dependencies]

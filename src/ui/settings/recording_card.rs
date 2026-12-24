@@ -18,6 +18,10 @@ const DEFAULT_NOTE_HOTKEY: &str = "Ctrl+Alt+Space";
 /// from both other chords, so only the modifiers could ever confuse them.
 const DEFAULT_DONE_HOTKEY: &str = "Ctrl+Alt+D";
 
+/// Chord proposed when idea capture is switched on. `I` for idea, and a
+/// different trigger key from every other chord, like Done's.
+const DEFAULT_IDEA_HOTKEY: &str = "Ctrl+Alt+I";
+
 #[derive(Props, Clone, PartialEq)]
 pub struct RecordingCardProps {
     hotkey: String,
@@ -36,12 +40,19 @@ pub struct RecordingCardProps {
     done_mode: String,
     on_done_hotkey_change: EventHandler<String>,
     on_done_mode_change: EventHandler<String>,
+    /// Empty means Vesey idea capture is off. Ideas land in
+    /// `Documents/Vesey/inbox/`; there is no path setting.
+    idea_hotkey: String,
+    idea_mode: String,
+    on_idea_hotkey_change: EventHandler<String>,
+    on_idea_mode_change: EventHandler<String>,
 }
 
 #[component]
 pub fn RecordingCard(props: RecordingCardProps) -> Element {
     let note_enabled = !props.note_hotkey.trim().is_empty();
     let done_enabled = !props.done_hotkey.trim().is_empty();
+    let idea_enabled = !props.idea_hotkey.trim().is_empty();
 
     rsx! {
         SubSection { label: "Recording".to_string(),
@@ -122,6 +133,35 @@ pub fn RecordingCard(props: RecordingCardProps) -> Element {
                     }
                 }
             }
+
+            div { class: "card-row",
+                span { class: "card-label", "Idea capture (Vesey)" }
+                Toggle {
+                    value: idea_enabled,
+                    // Off clears the chord: empty is the only "register
+                    // nothing" state the hotkey layer reads.
+                    ontoggle: move |on: bool| {
+                        let next = if on { DEFAULT_IDEA_HOTKEY } else { "" };
+                        props.on_idea_hotkey_change.call(next.to_string());
+                    },
+                }
+            }
+            if idea_enabled {
+                div { class: "card-row",
+                    span { class: "card-label", "Idea hotkey" }
+                    HotkeyPicker {
+                        hotkey: props.idea_hotkey.clone(),
+                        on_change: move |h: String| props.on_idea_hotkey_change.call(h),
+                    }
+                }
+                div { class: "card-row",
+                    span { class: "card-label", "Idea mode" }
+                    CaptureModeRadio {
+                        mode: props.idea_mode.clone(),
+                        on_change: move |m: String| props.on_idea_mode_change.call(m),
+                    }
+                }
+            }
         }
     }
 }
@@ -145,9 +185,13 @@ mod tests {
     }
 
     #[test]
-    fn the_three_proposed_chords_are_distinct_bindings() {
+    fn the_four_proposed_chords_are_distinct_bindings() {
         let note = HotkeyConfig::parse(DEFAULT_NOTE_HOTKEY, true).expect("parses");
         let done = HotkeyConfig::parse(DEFAULT_DONE_HOTKEY, false).expect("parses");
+        let idea = HotkeyConfig::parse(DEFAULT_IDEA_HOTKEY, true).expect("parses");
         assert_ne!(note.trigger_vk, done.trigger_vk);
+        assert_ne!(note.trigger_vk, idea.trigger_vk);
+        assert_ne!(done.trigger_vk, idea.trigger_vk);
+        assert!(idea.is_toggle, "ideas run long; the proposed idea chord toggles");
     }
 }

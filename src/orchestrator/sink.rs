@@ -87,6 +87,47 @@ pub(super) async fn do_note_capture(
     Some(id)
 }
 
+/// Write a finished transcript as an idea file in the Vesey library's
+/// `inbox/`. The audio is already gone, so a failed write must not lose the
+/// words: it is reported (status log + notification) and the transcript
+/// lands on a sticky note instead.
+pub(super) async fn do_idea_capture(
+    text: &str,
+    notes: &mut Signal<NoteStore>,
+    tasks: &mut Signal<TaskStore>,
+    config: &Signal<Config>,
+    status_log: &mut Signal<StatusLog>,
+    note_passes: Coroutine<PipelineRequest>,
+) {
+    if !should_create_note(text) {
+        log_status(status_log, LogLevel::Info, "Nothing captured — no idea written");
+        return;
+    }
+    match crate::vesey::write_idea(text) {
+        Ok(path) => {
+            log_status(
+                status_log,
+                LogLevel::Info,
+                format!("Idea saved to Vesey inbox ({} chars)", text.trim().len()),
+            );
+            tracing::info!("idea written to {}", path.display());
+        }
+        Err(e) => {
+            tracing::error!("writing Vesey idea failed: {e:#}");
+            log_status(
+                status_log,
+                LogLevel::Error,
+                format!("Couldn't save idea to Vesey inbox: {e} — saved as a note instead"),
+            );
+            show_notification(
+                "Beamer",
+                "Couldn't save the idea to Vesey — saved as a sticky note instead.",
+            );
+            do_note_capture(text, notes, tasks, config, status_log, note_passes).await;
+        }
+    }
+}
+
 /// Route one finished transcript to the sink its capture mode selects.
 #[allow(clippy::too_many_arguments)]
 pub(super) async fn deliver(
@@ -104,6 +145,8 @@ pub(super) async fn deliver(
 ) {
     if capture_mode == CaptureMode::Done {
         do_done_capture(text, notes, tasks, status_log);
+    } else if capture_mode == CaptureMode::Idea {
+        do_idea_capture(text, notes, tasks, config, status_log, note_passes).await;
     } else if sink_injects(capture_mode) {
         do_injection(text, backends, paste_shortcut, last_injection, history, status_log).await;
     } else if let Some(id) =

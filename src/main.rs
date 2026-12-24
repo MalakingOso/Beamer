@@ -5,6 +5,8 @@
 //! - **Dictation:** `hotkey` detects the key → `orchestrator::run` starts a
 //!   recording (`audio`) → on release the clip goes to a cloud speech-to-text
 //!   API (`transcription`) → the text is typed into the focused app (`injection`).
+//! - **Ideas:** the idea hotkey writes the transcript as an idea file in the
+//!   Vesey library's `inbox/` (`vesey`).
 //! - **Notes:** the second hotkey sends the transcript to a sticky note instead
 //!   (`orchestrator::sink` → `notes`, drawn by `ui::sticky*`). `notes::pipeline`
 //!   then asks a local llama.cpp server (`llm`) to propose tasks, which the
@@ -39,6 +41,7 @@ mod tray;
 mod transcription;
 mod ui;
 mod update;
+mod vesey;
 mod warmup;
 
 use anyhow::Result;

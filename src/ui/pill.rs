@@ -17,6 +17,9 @@ pub(super) fn pill_state(state: RecordingState, mode: CaptureMode) -> Option<&'s
         (RecordingState::Idle, _) => None,
         (RecordingState::Recording, CaptureMode::Note) => Some("note"),
         (RecordingState::Recording, CaptureMode::Done) => Some(done_style()),
+        // Idea reuses the note ring: a new style string would need the
+        // GNOME extension and the pill JS updated in step (see done_style).
+        (RecordingState::Recording, CaptureMode::Idea) => Some("note"),
         (RecordingState::Recording, CaptureMode::Inject) => Some("recording"),
         (RecordingState::Processing, _) => Some("processing"),
     }
@@ -220,7 +223,7 @@ mod tests {
     fn every_style_is_one_both_pills_handle() {
         // Unknown strings read as idle on both pills, silently. No error, no log.
         for state in [RecordingState::Idle, RecordingState::Recording, RecordingState::Processing] {
-            for mode in [CaptureMode::Inject, CaptureMode::Note, CaptureMode::Done] {
+            for mode in [CaptureMode::Inject, CaptureMode::Note, CaptureMode::Done, CaptureMode::Idea] {
                 if let Some(style) = pill_state(state, mode) {
                     assert!(
                         matches!(style, "recording" | "processing" | "note" | "done"),

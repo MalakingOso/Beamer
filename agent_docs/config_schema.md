@@ -23,6 +23,12 @@ note_mode = "toggle"         # "toggle" or "hold". Toggle by default: a note is
 done_hotkey = ""             # Chord that logs a spoken line to the Done list.
                              # "" (default) = off; same rules as note_hotkey.
 done_mode = "hold"           # "hold" (default: one short sentence) or "toggle".
+idea_hotkey = ""             # Chord that dictates into the Vesey library's
+                             # inbox/ as an idea file (Documents/Vesey/inbox;
+                             # fixed, no path setting). "" (default) = off;
+                             # same rules as note_hotkey. A failed write is
+                             # notified and falls back to a sticky note.
+idea_mode = "toggle"         # "toggle" (default, like note_mode) or "hold".
 
 [transcription]
 backend = "elevenlabs_batch" # elevenlabs_batch | elevenlabs_medical_batch | voxtral_batch

@@ -135,9 +135,10 @@ pub fn App() -> Element {
             });
         let note_binding = cfg.recording.note_hotkey_config();
         let done_binding = cfg.recording.done_hotkey_config();
+        let idea_binding = cfg.recording.idea_hotkey_config();
         drop(cfg);
 
-        let handle = Rc::new(start_ll_hook(initial, note_binding, done_binding, hook_tx));
+        let handle = Rc::new(start_ll_hook(initial, note_binding, done_binding, idea_binding, hook_tx));
 
         spawn(async move {
             while let Some(event) = hook_rx.recv().await {
@@ -159,6 +160,8 @@ pub fn App() -> Element {
             r.note_mode.clone(),
             r.done_hotkey.clone(),
             r.done_mode.clone(),
+            r.idea_hotkey.clone(),
+            r.idea_mode.clone(),
         )
     });
     use_effect(move || {
@@ -178,6 +181,7 @@ pub fn App() -> Element {
             new_config,
             cfg.recording.note_hotkey_config(),
             cfg.recording.done_hotkey_config(),
+            cfg.recording.idea_hotkey_config(),
         );
     });
 
