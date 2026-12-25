@@ -240,6 +240,21 @@ operation, so it cannot re-assert a stale `done=false` over Mira's tick.
 edit to another field of the same task, and the unknown root key). An
 unconditional put here would silently undo every tick made in Mira.
 
+## Adding a task from outside: `beamer-add-task`
+
+Vesey's speech hub adds a to-do for a voice capture by running
+`~/.local/bin/beamer-add-task` (`src/bin/beamer_add_task.rs`; install with
+`cargo build --release --bin beamer-add-task` and copy the binary there). It
+is one more sync client: it pulls the document, writes one archived note and
+one accepted task with `doc_notes::put` and `doc_tasks::put`, and waits until
+the server's heads include them. It must never call `reconcile`, which prunes
+every row it isn't handed.
+
+Both rows take the caller's id, and nothing is written when the task already
+exists, so a retried job can't untick it. The note is `Skipped`, which keeps
+the sweep and `task_eval` away from it. `--check` connects and pulls without
+writing. `tests/add_task.rs` runs it against a real `sync_server`.
+
 ## Threading: the socket task never writes anything Dioxus owns
 
 `notes::sync_client::run_client` is the live-sync coroutine, started once

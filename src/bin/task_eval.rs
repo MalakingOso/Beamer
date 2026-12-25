@@ -32,7 +32,7 @@ use serde::Deserialize;
 use llm::chat::ChatError;
 use llm::extract::{self, ProposedTask};
 use llm::{ExtractConfig, LlmConfig};
-use note_model::Note;
+use note_model::{Note, StageState};
 use task_model::{Task, TaskStatus};
 
 #[derive(Deserialize)]
@@ -142,6 +142,12 @@ async fn main() -> Result<()> {
     let mut gradeable: Vec<(&Note, Vec<&Task>)> = Vec::new();
     let mut skipped = 0usize;
     for note in &notes {
+        // A task added by hand (`beamer-add-task`) sits on a note that was never
+        // extracted from, so it says nothing about extraction.
+        if note.extract_state == StageState::Skipped {
+            skipped += 1;
+            continue;
+        }
         let decided: Vec<&Task> = tasks
             .iter()
             .filter(|t| t.note_id == note.id)

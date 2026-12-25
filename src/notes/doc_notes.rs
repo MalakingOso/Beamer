@@ -35,30 +35,37 @@ pub fn reconcile(sync: &mut SyncDoc, notes: &[Note], unreadable: &[String]) -> R
     retain_keys(doc, &root, &keep)?;
 
     for note in notes {
-        let obj = child_map(doc, &root, &note.id)?;
-        put_str(doc, &obj, "id", &note.id)?;
-        put_str(doc, &obj, "created", &note.created)?;
-        put_str(doc, &obj, "modified", &note.modified)?;
-        put_str(doc, &obj, "raw", &note.raw)?;
-        put_text(doc, &obj, "body", &note.body)?; // character-merged, see `sync_doc::put_text`
-        merge_stage(doc, &obj, "extract_state", note.extract_state)?;
-        put_str(doc, &obj, "origin", &enum_name(&note.origin))?;
-        // Only written when it differs from the default: a note never changes
-        // kind, and writing `"note"` everywhere would push one op per existing
-        // note to every peer on upgrade.
-        if note.kind != NoteKind::Note {
-            put_str(doc, &obj, "kind", &enum_name(&note.kind))?;
-        }
-        put_str(doc, &obj, "color", &enum_name(&note.color))?;
-        put_bool(doc, &obj, "archived", note.archived)?;
-        // Drop keys of removed features (attachments, the cleanup pass) that
-        // older documents still carry, so they don't linger in the shared corpus.
-        if doc.get(&obj, "attachments")?.is_some() {
-            doc.delete(&obj, "attachments")?;
-        }
-        if doc.get(&obj, "clean_state")?.is_some() {
-            doc.delete(&obj, "clean_state")?;
-        }
+        put(doc, &root, note)?;
+    }
+    Ok(())
+}
+
+/// Write one note's entry and leave every other alone. `reconcile` prunes what
+/// it isn't given, so this is how a single note is added from outside.
+pub fn put(doc: &mut AutoCommit, root: &ObjId, note: &Note) -> Result<()> {
+    let obj = child_map(doc, root, &note.id)?;
+    put_str(doc, &obj, "id", &note.id)?;
+    put_str(doc, &obj, "created", &note.created)?;
+    put_str(doc, &obj, "modified", &note.modified)?;
+    put_str(doc, &obj, "raw", &note.raw)?;
+    put_text(doc, &obj, "body", &note.body)?; // character-merged, see `sync_doc::put_text`
+    merge_stage(doc, &obj, "extract_state", note.extract_state)?;
+    put_str(doc, &obj, "origin", &enum_name(&note.origin))?;
+    // Only written when it differs from the default: a note never changes
+    // kind, and writing `"note"` everywhere would push one op per existing
+    // note to every peer on upgrade.
+    if note.kind != NoteKind::Note {
+        put_str(doc, &obj, "kind", &enum_name(&note.kind))?;
+    }
+    put_str(doc, &obj, "color", &enum_name(&note.color))?;
+    put_bool(doc, &obj, "archived", note.archived)?;
+    // Drop keys of removed features (attachments, the cleanup pass) that
+    // older documents still carry, so they don't linger in the shared corpus.
+    if doc.get(&obj, "attachments")?.is_some() {
+        doc.delete(&obj, "attachments")?;
+    }
+    if doc.get(&obj, "clean_state")?.is_some() {
+        doc.delete(&obj, "clean_state")?;
     }
     Ok(())
 }

@@ -10,7 +10,8 @@
 //!
 //! The library folder is fixed at `Documents/Vesey` — Vesey's own default
 //! location — rather than read from Vesey's `config.toml`, so this module
-//! has no config of its own. Git carries the file between machines.
+//! has no config of its own. Vesey's own sync carries the file between
+//! machines.
 
 use std::path::{Path, PathBuf};
 

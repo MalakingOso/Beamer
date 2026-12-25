@@ -32,22 +32,28 @@ pub fn reconcile(sync: &mut SyncDoc, tasks: &[Task], unreadable: &[String]) -> R
     retain_keys(doc, &root, &keep)?;
 
     for task in tasks {
-        let obj = child_map(doc, &root, &task.id)?;
-        put_str(doc, &obj, "id", &task.id)?;
-        put_str(doc, &obj, "note_id", &task.note_id)?;
-        put_str(doc, &obj, "text", &task.text)?;
-        put_str(doc, &obj, "evidence", &task.evidence)?;
-        put_f64(doc, &obj, "confidence", f64::from(task.confidence))?;
-        put_str(doc, &obj, "status", &enum_name(&task.status))?;
-        put_bool(doc, &obj, "done", task.done)?;
-        put_opt_str(doc, &obj, "completed", task.completed.as_deref())?;
-        put_str(doc, &obj, "created", &task.created)?;
-        put_opt_str(doc, &obj, "decided", task.decided.as_deref())?;
-        put_opt_str(doc, &obj, "due", task.due.as_deref())?;
-        put_bool(doc, &obj, "due_all_day", task.due_all_day)?;
-        put_opt_str(doc, &obj, "due_phrase", task.due_phrase.as_deref())?;
-        put_str(doc, &obj, "kind", &enum_name(&task.kind))?;
+        put(doc, &root, task)?;
     }
+    Ok(())
+}
+
+/// Write one task's entry and leave every other alone. See `doc_notes::put`.
+pub fn put(doc: &mut AutoCommit, root: &ObjId, task: &Task) -> Result<()> {
+    let obj = child_map(doc, root, &task.id)?;
+    put_str(doc, &obj, "id", &task.id)?;
+    put_str(doc, &obj, "note_id", &task.note_id)?;
+    put_str(doc, &obj, "text", &task.text)?;
+    put_str(doc, &obj, "evidence", &task.evidence)?;
+    put_f64(doc, &obj, "confidence", f64::from(task.confidence))?;
+    put_str(doc, &obj, "status", &enum_name(&task.status))?;
+    put_bool(doc, &obj, "done", task.done)?;
+    put_opt_str(doc, &obj, "completed", task.completed.as_deref())?;
+    put_str(doc, &obj, "created", &task.created)?;
+    put_opt_str(doc, &obj, "decided", task.decided.as_deref())?;
+    put_opt_str(doc, &obj, "due", task.due.as_deref())?;
+    put_bool(doc, &obj, "due_all_day", task.due_all_day)?;
+    put_opt_str(doc, &obj, "due_phrase", task.due_phrase.as_deref())?;
+    put_str(doc, &obj, "kind", &enum_name(&task.kind))?;
     Ok(())
 }
 

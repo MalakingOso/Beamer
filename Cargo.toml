@@ -20,6 +20,12 @@ path = "src/bin/task_eval.rs"
 # the suite. `cargo build` still type-checks this file.
 test = false
 
+# Adds one accepted task from outside the app (Vesey's speech hub runs it).
+[[bin]]
+name = "beamer-add-task"
+path = "src/bin/beamer_add_task.rs"
+test = false
+
 [dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "signal"] }
 cpal = "0.15"
